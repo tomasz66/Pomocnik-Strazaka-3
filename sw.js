@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pomocnik-strazaka-v7';
+const CACHE_NAME = 'pomocnik-strazaka-v8';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -20,6 +20,8 @@ const SHELL_FILES = [
   './images/vehicles_v2_zone_map_k2.jpg',
   './images/vehicles_v2_zone_map_k3.jpg',
   './images/vehicles_v2_zone_map_dach.jpg',
+  './images/vehicles_v2_zone_map_dach_2.jpg',
+  './images/vehicles_v2_zone_map_dach_3.jpg',
   './images/vehicles_v3_zone_map_d1.jpg',
   './images/vehicles_v3_zone_map_d2.jpg',
   './images/vehicles_v3_zone_map_d3.jpg',
