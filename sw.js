@@ -1,8 +1,16 @@
-const CACHE_NAME = 'pomocnik-strazaka-v8';
+const CACHE_NAME = 'pomocnik-strazaka-v9';
 const SHELL_FILES = [
   './',
   './index.html',
   './manifest.json',
+  './nowy.css',
+  './nowy.js',
+  './model.js',
+  './three.min.js',
+  './images/gba-bok-k.jpg',
+  './images/gba-bok-d.jpg',
+  './images/gba-przod.jpg',
+  './images/gba-tyl.jpg',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
