@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pomocnik-strazaka-v9';
+const CACHE_NAME = 'pomocnik-strazaka-v10';
 const SHELL_FILES = [
   './',
   './index.html',

@@ -19,7 +19,7 @@ html{background:var(--tlo2)}
 #p2 main{padding:0 16px}
 #p2 .szare{color:var(--ink2)}
 #p2 .maly{font-size:14px}
-#p2 .gora{position:sticky;top:0;z-index:5;background:var(--tlo);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+#p2 .gora{position:sticky;top:var(--belka);z-index:5;background:var(--tlo);padding:8px 16px 10px}
 #p2 .pole{display:flex;align-items:center;height:54px;border-radius:14px;background:var(--tlo2);border:2px solid transparent;padding:0 6px 0 14px;gap:10px}
 #p2 .pole:focus-within{border-color:var(--ink)}
 #p2 .pole svg{flex:none;width:22px;height:22px;color:var(--ink2)}
@@ -160,6 +160,27 @@ body:not(.nowy) #ekran{display:none}
 .tab-bar{display:none!important}
 :root{--tab-h:calc(62px + env(safe-area-inset-bottom));--bg:#101417;--surface:#101417;--surface-2:#1b2125;--border:#2d353a;--border-2:#46525a;--text:#f1f4f5;--text-2:#dde3e6;--text-muted:#a6b1b8;--text-faint:#8b979e;--accent:#e5413a}
 [data-theme=light]{--bg:#fff;--surface:#fff;--surface-2:#f3f5f6;--border:#dfe4e7;--border-2:#a5afb7;--text:#14191d;--text-2:#2f383e;--text-muted:#56616a;--text-faint:#6f7a82;--accent:#c4201b}
-/* Podtytuł w jednej linii obok przycisku Wróć */
-#view-taktyka .nav-title{padding-left:0!important}
-#view-taktyka .nav-title-sub{font-size:11px!important;letter-spacing:-.01em;white-space:nowrap}
+
+/* Stała górna belka */
+:root{--belka:calc(52px + env(safe-area-inset-top))}
+#p2 #belka{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:30;width:100%;max-width:430px;height:var(--belka);display:flex;align-items:center;padding:env(safe-area-inset-top) 6px 0 16px;background:var(--tlo);border-bottom:1px solid var(--linia)}
+#p2 #belka button{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
+#p2 #belka button:active{background:var(--tlo2)}
+#p2 #belka svg{width:23px;height:23px}
+#p2 #belka [aria-pressed=true]{background:var(--cz);color:var(--cz-ink)}
+#p2 #belka .nazwa,#p2 #belka .wstecz{flex:1;min-width:0;width:auto;display:flex;align-items:center;justify-content:flex-start;font-weight:750;font-size:17px;letter-spacing:-.01em;padding:0;white-space:nowrap}
+#p2 #belka .wstecz{font-weight:650}
+#p2 #belka .wstecz svg{flex:none;width:20px;height:20px}
+#p2 #belka .wstecz span{overflow:hidden;text-overflow:ellipsis}
+#p2 #ekran{padding-top:var(--belka)}
+#p2 main{padding-top:14px}
+#p2 .gora+main{padding-top:0}
+/* Stare ekrany pod belką: powrót jest na belce, tytuł przewija się z treścią tam, gdzie jest pasek skrótów */
+body:not(.nowy) .app{padding-top:var(--belka)}
+.view{min-height:calc(100vh - var(--belka))}
+.nav-header{top:var(--belka);padding-top:0;background:var(--bg)}
+.nav-header-inner{min-height:48px}
+.nav-header .nav-header-inner>.nav-btn,.nav-right:empty{display:none}
+#view-taktyka .nav-header,#view-kpp .nav-header,#view-karty .nav-header{position:static}
+.tak-jump-bar{top:var(--belka)}
+.tak-section{scroll-margin-top:calc(var(--tak-offset,170px) + env(safe-area-inset-top))}

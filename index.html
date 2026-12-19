@@ -1032,10 +1032,6 @@ select.edit-input{-webkit-appearance:none;appearance:none}
 <div class="view" id="view-taktyka">
   <div class="nav-header">
     <div class="nav-header-inner">
-      <button class="nav-btn" onclick="showHome()" style="color:var(--accent)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-        <span>Wróć</span>
-      </button>
       <div class="nav-title" style="text-align:left;padding-left:16px">
         <div class="nav-title-text" style="font-size:22px;font-weight:800">Taktyka</div>
         <div class="nav-title-sub" style="font-size:12px">Pożar wewnętrzny – JRG Świętochłowice – 9 osób</div>
@@ -1269,10 +1265,6 @@ select.edit-input{-webkit-appearance:none;appearance:none}
 <div class="view" id="view-kpp">
   <div class="nav-header">
     <div class="nav-header-inner">
-      <button class="nav-btn" onclick="showHome()" style="color:var(--accent)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
-        <span>Wróć</span>
-      </button>
       <div class="nav-title" style="text-align:left;padding-left:16px">
         <div class="nav-title-text" style="font-size:22px;font-weight:800">KPP</div>
         <div class="nav-title-sub" style="font-size:12px">Kwalifikowana Pierwsza Pomoc</div>
@@ -1714,6 +1706,7 @@ select.edit-input{-webkit-appearance:none;appearance:none}
 
 <!-- Pomocnik 2.0: nowe ekrany i wspólny pasek (nowy.js) -->
 <div id="p2">
+<header id="belka"></header>
 <div id="ekran"></div>
 <nav class="pas" id="pas" aria-label="Główne działy"></nav>
 </div>
@@ -6435,7 +6428,7 @@ function fiszkiFitCard(cardEl){
   if(sc){
     sc.scrollTop=0;
   }
-  var tabBar=document.querySelector('.tab-bar');
+  var tabBar=document.getElementById('pas');
   var tabRect=tabBar ? tabBar.getBoundingClientRect() : null;
   var bottom=tabRect && tabRect.height ? tabRect.top : window.innerHeight;
   var available=Math.floor(bottom - cardEl.getBoundingClientRect().top - FISZKI_FIT_GAP);

@@ -31,6 +31,11 @@ const I = {
   akcja: ico('<path d="M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.500 1 2 1.500 2C11.500 9 11 6 12 3z"/>'),
   wiedza: ico('<path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v15H6.500A2.500 2.500 0 0 0 4 20.500zM4 20.500A2.500 2.500 0 0 0 6.500 21H20"/>'),
   nowosci: ico('<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/>'),
+  dom: ico('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'),
+  odswiez: ico('<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>'),
+  edycja: ico('<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'),
+  noc: ico('<path d="M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z"/>'),
+  dzien: ico('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/>'),
   wiecej: ico('<path d="M4 7h16M4 12h16M4 17h16"/>'),
 };
 
@@ -291,7 +296,9 @@ const EDYTUJ = {
   garazSprzet: () => { window.curV = 'garaz'; window.addItemDirectToVehicle(); },
 };
 const pole = (q = '', ph = 'Nazwa, numer albo zadanie') => `<div class="pole">${I.lupa}<input type="search" id="q" value="${esc(q)}" placeholder="${ph}" aria-label="Szukaj" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="czysc" id="czysc" aria-label="Wyczyść" ${q ? '' : 'hidden'}>${I.x}</button></div>`;
-const gora = (dokad = 'Wróć') => `<div class="gora"><button class="wstecz" data-wstecz>${I.wstecz}${esc(dokad)}</button></div>`;
+// Ekran z przyciskiem powrotu: napis trafia na stałą górną belkę
+let powrot = null;
+const gora = (dokad = 'Wróć') => { powrot = dokad; return ''; };
 const obraz = (src) => `<img src="${ZDJ}${esc(src)}" alt="" data-lupa loading="lazy">`;
 const zdjecia = (vid, cid) => {
   const z = D.vehicles[vid].zone_map?.[cid];
@@ -534,7 +541,7 @@ function ekranHaslo(id, bi, q = '') {
 }
 
 function ekranAkcja() {
-  return `<main style="padding-top:calc(18px + env(safe-area-inset-top))"><h1>Akcja</h1>
+  return `<main><h1>Akcja</h1>
     <h2>Na ile starczy powietrza</h2>
     <div class="licz" data-licz="powietrze"><label>Butla (l)<input inputmode="decimal" value="6"></label><label>Ciśnienie (bar)<input inputmode="decimal" value="300"></label><label>Zużycie (l/min)<input inputmode="decimal" value="30"></label></div><p class="wynik" id="w-powietrze"></p><p class="szare maly">Wzór jak w Taktyce. Realnie w butli jest ok. 10% mniej powietrza.</p>
     <h2>Zużyty tlen do karty KPP</h2>
@@ -582,16 +589,15 @@ function pobierzNowosci() {
 const czekaj = () => { if (!bladNowosci) { pobierzNowosci(); } return bladNowosci ? '<p class="podp">Nie udało się pobrać nowości. Sprawdź internet.</p><button class="wiecej" data-ponow>Spróbuj ponownie</button>' : '<p class="szare">Pobieram nowości.</p>'; };
 
 const DZIALY_N = [['przepisy','Przepisy'],['zdarzenia','Zdarzenia'],['technika','Technika'],['ciekawostki','Ciekawostki']];
-const ekranNowosci = () => `<main style="padding-top:calc(18px + env(safe-area-inset-top))"><h1 style="margin-bottom:10px">Nowości</h1><div class="seg">${DZIALY_N.map(([id, n]) => `<button data-now="${id}" aria-pressed="${stan.nowosci === id}" style="font-size:14px">${n}</button>`).join('')}</div>
+const ekranNowosci = () => `<main><h1 style="margin-bottom:10px">Nowości</h1><div class="seg">${DZIALY_N.map(([id, n]) => `<button data-now="${id}" aria-pressed="${stan.nowosci === id}" style="font-size:14px">${n}</button>`).join('')}</div>
   ${!nowosci ? czekaj() : nowosci.map((x, i) => x.typ === stan.nowosci ? `${x.grupa && x.grupa !== nowosci[i - 1]?.grupa ? `<h2>${x.grupa}</h2>` : ''}<button class="wpis" data-go="#/nowosc/${i}"><span class="szare maly">${esc([x.kraj, x.data].filter(Boolean).join(', '))}</span><b>${esc(x.tytul)}</b>${x.zajawka ? `<span>${esc(x.zajawka)}</span>` : ''}</button>` : '').join('')}</main>`;
 const ekranNowosc = (i) => { const x = nowosci?.[i]; if (!x) { return `${gora('Nowości')}<main>${nowosci ? '<h1>Nie ma już tego wpisu</h1>' : czekaj()}</main>`; } return `${gora('Nowości')}<main class="tekst"><h1>${esc(x.tytul)}</h1><p class="szare maly">${esc([x.kraj, x.data].filter(Boolean).join(', '))}</p>${x.opowiedz ? `<div class="sedno"><h2>Jak to opowiedzieć</h2><p>${esc(x.opowiedz)}</p></div>` : ''}${x.tresc.map((t) => `<p>${esc(t)}</p>`).join('')}${x.punkty ? `<h2>Najważniejsze</h2><ul>${x.punkty.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${x.przyklad ? `<h2>Przykład</h2><p>${esc(x.przyklad)}</p>` : ''}${x.wniosek ? `<h2>Wniosek</h2><p>${esc(x.wniosek)}</p>` : ''}${x.praktyka ? `<h2>${x.typ === 'przepisy' ? 'Dla inspektora' : 'Na służbie'}</h2><p>${esc(x.praktyka)}</p>` : ''}<h2>${x.typ === 'przepisy' ? 'Oficjalne źródło' : 'Źródło'}</h2>${x.zrodla.map(([n, u]) => u ? `<p><a class="link" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></p>` : `<p>${esc(n)}</p>`).join('')}</main>`; };
 
-const ekranWiecej = () => `<main style="padding-top:calc(18px + env(safe-area-inset-top))"><h1 style="margin-bottom:8px">Więcej</h1>
-  <button class="w" id="motyw"><span class="n"><b>Tryb nocny</b></span><span class="ile">${document.documentElement.dataset.theme === 'dark' ? 'włączony' : 'wyłączony'}</span></button>
-  <button class="w" data-fn="edycja"><span class="n"><b>Edycja danych</b><span class="szare maly">${EDYCJA() ? 'Przyciski edycji są przy wozach, skrytkach i sprzęcie' : 'Sprzęt, skrytki, czujniki, Biuro i Przegląd'}</span></span><span class="ile">${EDYCJA() ? 'włączona' : 'wyłączona'}</span></button>
+const ekranWiecej = () => `<main><h1 style="margin-bottom:8px">Więcej</h1>
+  <button class="w" data-fn="edycja"><span class="n"><b>Edycja danych</b><span class="szare maly">${EDYCJA() ? 'Przyciski edycji są przy wozach, skrytkach i sprzęcie' : 'To samo co ołówek na górze'}</span></span><span class="ile">${EDYCJA() ? 'włączona' : 'wyłączona'}</span></button>
   <h2>Jednostka</h2>${stary('biuro', 'Biuro', window.NOTICES.length ? odm(window.NOTICES.length, 'komunikat','komunikaty','komunikatów') : 'Brak komunikatów')}${stary('przeglad', 'Przegląd', 'Sprzęt i odpowiedzialni')}
   <h2>Zestawienia</h2>${stary('karty:v1', 'Karty pojazdów', 'Skrytki i dane na jednym ekranie')}${stary('karty:all', 'Zestawienie wozów', 'Agregaty, kanistry, piły i węże')}
-  <h2>Aplikacja</h2>${stary('kopia', 'Zapisz kopię zapasową', 'Plik ze spisem i zdjęciami')}${stary('odswiez', 'Wymuś odświeżenie', 'Gdy widzisz starą wersję')}
+  <h2>Aplikacja</h2>${stary('kopia', 'Zapisz kopię zapasową', 'Plik ze spisem i zdjęciami')}
   ${EDYCJA() ? stary('reset', 'Usuń wszystkie moje zmiany', 'Wraca pierwotny spis') + stary('wyloguj', 'Wyloguj się') : ''}</main>`;
 
 /* ---------- NAWIGACJA ---------- */
@@ -613,7 +619,9 @@ function rysuj() {
     wiedza: ekranWiedza, kat: () => ekranKat(p[1]), haslo: () => ekranHaslo(p[1], p[2], p[3]),
     akcja: ekranAkcja, czujniki: ekranCzujniki, ile: () => ekranIle(p[1]), nowosci: ekranNowosci, nowosc: () => ekranNowosc(+p[1]), wiecej: ekranWiecej,
   };
+  powrot = null;
   e.innerHTML = (ekrany[p[0]] || ekranStart)();
+  belka();
   pasek(DZIAL[p[0]] ?? 0);
   obecny = h;
   if (wraca) { scrollTo(0, miejscaCzytania[h]); }
@@ -623,6 +631,13 @@ function rysuj() {
   licz();
   podepnijModel();
   if (p[0] === 'sprzet') { window.loadItemPhotos(SPRZET.filter((i) => i.id === p[1])); }
+}
+// Stała belka: powrót albo nazwa, a po prawej zawsze te same cztery przyciski
+function belka() {
+  const noc = document.documentElement.dataset.theme === 'dark';
+  const guzik = (atr, ikona, opis, on) => `<button ${atr} aria-label="${opis}" title="${opis}" ${on === undefined ? '' : `aria-pressed="${!!on}"`}>${ikona}</button>`;
+  $('#belka').innerHTML = (powrot ? `<button class="wstecz" data-wstecz>${I.wstecz}<span>${esc(powrot)}</span></button>` : '<button class="nazwa" data-go="#/">Pomocnik Strażaka</button>')
+    + guzik('data-go="#/"', I.dom, 'Strona główna') + guzik('data-fn="odswiez"', I.odswiez, 'Odśwież aplikację') + guzik('data-fn="edycja"', I.edycja, 'Edycja danych', EDYCJA()) + guzik('id="motyw"', noc ? I.dzien : I.noc, noc ? 'Tryb jasny' : 'Tryb ciemny');
 }
 function pasek(akt) { $('#pas').innerHTML = DZIALY.map(([go, n, i], k) => `<button data-go="${go}" ${k === akt ? 'aria-current="page"' : ''}>${i}${n}</button>`).join(''); }
 
@@ -650,8 +665,7 @@ function pokazStary(id) {
   if (location.hash !== go) { glebokosc++; history.pushState({g: glebokosc}, '', go); }
   obecny = go;
   pasek(DZIAL_STARY[n] ?? 4);
-  // Każdy stary przycisk powrotu cofa o jeden ekran
-  setTimeout(() => document.querySelectorAll(`#${id} .nav-header .nav-btn:not(.nav-right *) span`).forEach((s) => { s.textContent = 'Wróć'; }), 0);
+  powrot = 'Wróć'; belka();
 }
 function wrocDoStarego(n) {
   const fn = otwarte.has(n) ? SWIEZE[n] : OD_ZERA[n];
@@ -688,7 +702,7 @@ Object.assign(window, {
   showCompartment: (v, c) => poEdycji(v === 'garaz' ? '#/garaz' : `#/woz/${v}/${c}`),
   showWiedzaHub: () => idz('#/wiedza'), showWiedzaList: (k) => idz('#/kat/' + k), showWiedzaEntry: (id) => idz('#/haslo/' + id),
   rebuildD: () => { oryginal.rebuildD(); przelicz(); },
-  rerenderCurrentView: () => { if (nowyWidok()) { odswiezPoZmianie(); } else { oryginal.rerender(); } },
+  rerenderCurrentView: () => { belka(); if (nowyWidok()) { odswiezPoZmianie(); } else { oryginal.rerender(); } },
   closeEditSheet: () => { oryginal.zamknij(); odswiezPoZmianie(); },
 });
 // Model 3D (ok. 600 KB) wczytujemy dopiero, gdy jest potrzebny
@@ -747,11 +761,6 @@ document.addEventListener('keydown', (e) => {
   if (e.target.matches?.('.sk') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); idz(e.target.dataset.go); }
   if (e.key === 'Escape') { window.closePhotoLightbox(); }
 });
-// Przyciski powrotu starych ekranów, zanim zadziała ich własne onclick
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('.app .nav-header .nav-btn');
-  if (b && !b.closest('.nav-right')) { e.preventDefault(); e.stopPropagation(); wroc(); }
-}, true);
 P2.addEventListener('click', (e) => {
   const t = (s) => e.target.closest(s);
   if (t('#czysc')) { $('#q').value = ''; szukaj(''); $('#q').focus(); return; }
@@ -774,7 +783,7 @@ P2.addEventListener('click', (e) => {
   if (t('[data-opis]')) { stan.opis = true; odswiezListe(); return; }
   if (t('[data-ile]')) { stan.ile += 40; odswiezListe(); return; }
   if (t('[data-zamien]')) { history.replaceState(history.state, '', t('[data-zamien]').dataset.zamien); rysuj(); return; }
-  if (t('#motyw')) { window.toggleTheme(); odswiezListe(); return; }
+  if (t('#motyw')) { window.toggleTheme(); belka(); return; }
   if (t('[data-lupa]')) { window.openPhotoLightbox(t('[data-lupa]').src); return; }
   if (t('[data-go]')) { idz(t('[data-go]').dataset.go); }
 });
