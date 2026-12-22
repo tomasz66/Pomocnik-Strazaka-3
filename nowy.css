@@ -72,15 +72,29 @@ html{background:var(--tlo2)}
 #p2 .boki{display:flex;justify-content:center;gap:4px;margin:2px 0 10px}
 #p2 .boki button{min-height:44px;padding:0 12px;font-size:14px;font-weight:600;color:var(--ink2);border-radius:10px}
 #p2 .boki button:active{background:var(--tlo2)}
-#p2 .foto{position:relative;margin:12px 0 0;border-radius:var(--r);overflow:hidden}
-#p2 .foto img{display:block;width:100%}
+#p2 .foto{position:relative;margin:12px 0 0}
+#p2 .foto img{display:block;width:100%;border-radius:var(--r)}
 #p2 .pkt{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center}
-#p2 .pkt::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--et);border:3px solid #14191d;box-shadow:0 1px 5px rgba(0,0,0,.5)}
-#p2 .pkt[aria-pressed=true]::before{width:30px;height:30px;background:var(--cz);border-color:#fff}
-#p2 .info{border:2px solid var(--ink);border-radius:var(--r);padding:12px 14px;margin:10px 0}
-#p2 #info{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
-#p2 .info b{font-size:18px;line-height:1.25;display:block}
-#p2 .info+.info{margin-top:8px}
+#p2 .pkt{touch-action:manipulation}
+#p2 .pkt::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--et);opacity:.85;box-shadow:0 0 0 1.5px rgba(20,25,29,.75)}
+#p2 .pkt[aria-pressed=true]::before{opacity:1;box-shadow:0 0 0 2px #14191d,0 0 0 5px rgba(255,255,255,.85)}
+#p2 .dymek{position:absolute;z-index:4;width:max-content;max-width:min(270px,calc(100% - 12px));background:var(--tlo);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);animation:dymek .12s ease-out}
+#p2 .dymek::after{content:"";position:absolute;left:calc(var(--ogon) - 6px);bottom:-5px;width:12px;height:12px;background:var(--tlo);transform:rotate(45deg);border-radius:2px}
+#p2 .dymek.pod::after{bottom:auto;top:-5px}
+#p2 .dymek button{position:relative;z-index:1;display:block;width:100%;padding:10px 14px;font-size:14px;line-height:1.35}
+#p2 .dymek button+button{border-top:1px solid var(--linia)}
+#p2 .dymek b{display:block;font-size:16px;line-height:1.25}
+#p2 .dymek span{display:block}
+#p2 .dymek i{font-style:normal;color:var(--ink2)}
+#p2 .dymek .ilosc{font-weight:600}
+@keyframes dymek{from{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){#p2 .dymek{animation:none}}
+#p2 .wybor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 8px}
+#p2 .wybor button{min-height:96px;border-radius:14px;background:var(--tlo2);text-align:center;touch-action:manipulation}
+#p2 .wybor button:active{background:var(--linia)}
+#p2 .wybor b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+#p2 .wybor span{font-size:13px;color:var(--ink2)}
+#p2 .str{font-size:15px;margin:14px 0 6px}
 #p2 .suma{font-size:34px;font-weight:780;letter-spacing:-.03em;line-height:1.1;margin:14px 0 2px}
 #p2 .dane{display:block;font-size:15px;line-height:1.4;margin-top:4px}
 #p2 .dane i{font-style:normal;color:var(--ink2)}

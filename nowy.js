@@ -13,6 +13,12 @@ const BOKI = {v1: {
   k: {src: 'images/gba-bok-k.jpg', w: 1400, h: 591, pola: {"kab":[0.0722,0.1184,0.3306,0.4934],"dach":[0.4139,0.0237,0.5306,0.1211],"tyl":[0.9389,0.1513,0.0333,0.4934],"przod":[0.0344,0.5,0.0367,0.3026],"k1":[0.4167,0.2039,0.1844,0.5724],"k2":[0.6056,0.2039,0.1639,0.3592],"k3":[0.7733,0.2039,0.1628,0.5724]}},
   d: {src: 'images/gba-bok-d.jpg', w: 1400, h: 591, pola: {"kab":[0.6167,0.1184,0.3389,0.4803],"dach":[0.05,0.0237,0.5528,0.1211],"tyl":[0.0289,0.1513,0.035,0.5066],"przod":[0.9417,0.5,0.0372,0.2895],"d1":[0.4206,0.2105,0.185,0.5658],"d2":[0.2456,0.2105,0.1711,0.3553],"d3":[0.0678,0.2105,0.1733,0.5724]}},
   przod: {src: 'images/gba-przod.jpg'}, tyl: {src: 'images/gba-tyl.jpg'},
+}, v2: {
+  k: {"src":"images/gcba-bok-k.jpg","w":1400,"h":591,"pola":{"k1":[0.34,0.265,0.189,0.408],"k2":[0.548,0.265,0.216,0.303],"k3":[0.775,0.265,0.177,0.408]}},
+  d: {"src":"images/gcba-bok-d.jpg","w":1400,"h":591,"pola":{"d1":[0.47,0.265,0.189,0.408],"d2":[0.237,0.265,0.216,0.303],"d3":[0.047,0.265,0.177,0.408]}},
+}, v3: {
+  k: {"src":"images/scd-bok-k.jpg","w":1400,"h":591,"pola":{"k1":[0.288,0.434,0.102,0.206],"k2":[0.404,0.434,0.19,0.179],"k3":[0.742,0.434,0.101,0.206],"k4":[0.853,0.434,0.102,0.206]}},
+  d: {"src":"images/scd-bok-d.jpg","w":1400,"h":591,"pola":{"d1":[0.61,0.434,0.102,0.206],"d2":[0.407,0.434,0.19,0.179],"d3":[0.158,0.434,0.101,0.206],"d4":[0.045,0.434,0.102,0.206]}},
 }};
 const TEKSTURY = window.TEKSTURY = {};     // zdjęcia skrytek, z których korzysta też model 3D
 let D, WOZY, INNE_WOZY, SPRZET = [];
@@ -308,8 +314,6 @@ const scena = (vid, {lit = [], na = '', niska = false} = {}) => !SERIA.includes(
 const boki = (vid) => !SERIA.includes(vid) ? '' : `<div class="boki">${[['k','Kierowca'],['d','Dowódca'],['przod','Przód'],['tyl','Tył'],['gora','Góra']].map(([s, n]) => `<button data-bok="${s}">${n}</button>`).join('')}</div>`;
 const ileSztuk = (it) => parseInt(it.qty, 10) || 1;
 const sztuk = (l) => l.reduce((a, i) => a + ileSztuk(i), 0);
-// Wybór wozu nad modelem. Przy wyniku szukania pokazuje, ile sztuk jest na każdym
-const wyborWozu = (wyb, lista) => `<div class="seg">${WOZY.map((v) => { const m = lista && lista.filter((i) => i.v === v); return `<button data-woz="${v}" aria-pressed="${wyb === v}" ${m && !m.length ? 'disabled' : ''}>${KROTKO[v]}${m ? `<small>${m.length ? sztuk(m) + ' szt.' : 'brak'}</small>` : ''}</button>`; }).join('')}</div>`;
 function modelWynikow(lista) {
   const miejsca = {}, suma = {};
   WOZY.forEach((v) => {
@@ -318,8 +322,8 @@ function modelWynikow(lista) {
   });
   return WOZY.some((v) => miejsca[v].length) ? trzyWozy(miejsca, suma) : '';
 }
-// Bok wozu z podświetlonymi skrytkami: GBA na zdjęciu producenta, GCBA i SCD z modelu
-const bokWozu = (vid, str, lit = []) => `<div class="bok"><img src="${BOKI[vid][str].src}" width="${BOKI[vid][str].w}" height="${BOKI[vid][str].h}" alt="${esc(D.vehicles[vid].name)}, strona ${str === 'k' ? 'kierowcy' : 'dowódcy'}">${Object.entries(BOKI[vid][str].pola).map(([c, [x, y, w, h]]) => { const s = D.vehicles[vid].compartments.find((z) => z.id === c); return s ? `<button class="${lit.includes(c) ? 'on' : ''}" data-go="#/woz/${vid}/${c}" data-n="${esc(s.label || s.name)}" aria-label="${esc(s.label || s.name)}" style="left:${x*100}%;top:${y*100}%;width:${w*100}%;height:${h*100}%"></button>` : ''; }).join('')}</div>`;
+// Bok wozu z podświetlonymi skrytkami: GBA na zdjęciu producenta, GCBA i SCD na obrazie z modelu
+const bokWozu = (vid, str, lit = []) => `<div class="bok"><img decoding="sync" src="${BOKI[vid][str].src}" width="${BOKI[vid][str].w}" height="${BOKI[vid][str].h}" alt="${esc(D.vehicles[vid].name)}, strona ${str === 'k' ? 'kierowcy' : 'dowódcy'}">${Object.entries(BOKI[vid][str].pola).map(([c, [x, y, w, h]]) => { const s = D.vehicles[vid].compartments.find((z) => z.id === c); return s ? `<button class="${lit.includes(c) ? 'on' : ''}" data-go="#/woz/${vid}/${c}" data-n="${esc(s.label || s.name)}" aria-label="${esc(s.label || s.name)}" style="left:${x*100}%;top:${y*100}%;width:${w*100}%;height:${h*100}%"></button>` : ''; }).join('')}</div>`;
 // Które boki pokazać. Kabinę, dach, przód i tył widać z obu stron, więc wystarczy jedna
 function stronyDla(lit) {
   const k = lit.some((c) => /^k\d/.test(c)), d = lit.some((c) => /^d\d/.test(c));
@@ -330,9 +334,11 @@ const trzyWozy = (miejsca, suma) => `<div class="wozy gora3">${WOZY.map((v) => {
   const m = miejsca[v] || [];
   return `<section class="${m.length ? '' : 'pusto'}"><b>${KROTKO[v]}</b><span>${m.length ? suma[v] : 'nie ma'}</span>${plan(v, {lit: new Set(m.map((x) => x.c))})}${m.map((x) => `<button data-go="#/woz/${v}/${x.c}"><span class="gdzie">${esc(D.vehicles[v].compartments.find((c) => c.id === x.c)?.label || x.c.toUpperCase())}</span>${x.t}</button>`).join('')}</section>`;
 }).join('')}</div>`;
-// Zdjęcia GBA z przełączaniem stron
-const ZDJ_GBA = {przod:'przod', tyl:'tyl'};
-const gbaFoto = (b, lit = []) => `${b === 'gora' ? `<div class="bok"><img src="${TEKSTURY['v1:dach']}" alt="Dach GBA" style="max-height:420px;object-fit:contain"></div>` : ZDJ_GBA[b] ? `<div class="bok"><img src="${BOKI.v1[b].src}" alt="GBA, ${b === 'tyl' ? 'tył' : 'przód'}"></div>` : bokWozu('v1', b, lit)}${b === 'gora' ? '' : '<p class="szare maly" style="margin-top:6px">Zdjęcie: BOCAR, Volvo FL tego samego typu. Układ skrytek jest jak u nas, ale sprzęt na zdjęciu nie jest nasz.</p>'}`;
+const PODPIS_GBA = '<p class="szare maly" style="margin-top:6px">Zdjęcie: BOCAR, Volvo FL tego samego typu. Układ skrytek jest jak u nas, ale sprzęt na zdjęciu nie jest nasz.</p>';
+const gbaFoto = (b, lit = []) => bokWozu('v1', b, lit) + PODPIS_GBA;
+// Obie strony wozu. Docelowo prawdziwe zdjęcia: wystarczy podmienić pliki w BOKI
+const obieStrony = (vid) => !SERIA.includes(vid) ? '' : `<h2 class="str">Strona kierowcy</h2>${bokWozu(vid, 'k')}<h2 class="str">Strona dowódcy</h2>${bokWozu(vid, 'd')}${vid === 'v1' ? PODPIS_GBA : ''}`;
+const resztaWozu = (vid) => vid === 'v1' ? `<h2>Przód, tył i dach</h2><div class="zdj">${[BOKI.v1.przod.src, BOKI.v1.tyl.src, TEKSTURY['v1:dach']].filter(Boolean).map(obraz).join('')}</div>` : SERIA.includes(vid) ? `<div id="model3d"><button class="wiecej" data-model="${vid}">Pokaż model 3D</button></div>` : '';
 
 const daneKrotko = (it) => { const s = Object.entries(it.specs || {}); return `<span class="dane">${s.length ? s.map(([k, x]) => `<i>${esc(k)}:</i> ${esc(x)}`).join('<br>') : '<i>Brak danych technicznych</i>'}</span>`; };
 
@@ -341,11 +347,46 @@ function zdjeciePunkty(vid, cid, tylko) {
   const z = D.vehicles[vid].zone_map?.[cid]; if (!z?._photo || BRAK_ZDJEC.includes(z._photo)) { return ''; }
   const p = (PUNKTY[vid + ':' + cid] || []).map((x, n) => [...x, n]).filter((x) => !tylko || x[2].includes(tylko));
   const nazwa = (ids) => ids.map((id) => SPRZET.find((i) => i.v === vid && i.comp === cid && i.id === id)?.name).filter(Boolean).join(', ');
-  return `<div class="foto"><img src="${ZDJ}${esc(z._photo)}" alt="Otwarta skrytka" ${p.length ? '' : 'data-lupa'}>${p.map(([x, y, ids, n]) => `<button class="pkt" style="left:${x*100}%;top:${y*100}%" data-pkt="${vid}:${cid}:${n}" aria-pressed="${!!tylko}" aria-label="${esc(nazwa(ids))}"></button>`).join('')}</div><div id="info">${!tylko && p.length ? '<p class="szare maly" style="margin-top:8px">Dotknij żółtego punktu, żeby zobaczyć sprzęt i jego dane.</p>' : ''}</div>${z._photos ? `<div class="zdj">${z._photos.map(obraz).join('')}</div>` : ''}`;
+  return `<div class="foto"><img decoding="sync" src="${ZDJ}${esc(z._photo)}" alt="Otwarta skrytka" ${p.length ? '' : 'data-lupa'}>${p.map(([x, y, ids, n]) => `<button class="pkt" style="left:${x*100}%;top:${y*100}%" data-pkt="${vid}:${cid}:${n}" aria-pressed="${!!tylko}" aria-label="${esc(nazwa(ids))}"></button>`).join('')}</div>${z._photos ? `<div class="zdj">${z._photos.map(obraz).join('')}</div>` : ''}`;
 }
 
+const PARAMETRY = 3, MAX_ZNAKOW = 60; // w dymku tylko krótkie, podstawowe dane
+const podstawowe = (it) => Object.entries(it.specs || {}).filter(([k, x]) => !k.startsWith('Oznaczenie') && String(x).length <= MAX_ZNAKOW).slice(0, PARAMETRY);
+const zamknijDymek = () => { $('.dymek')?.remove(); P2.querySelectorAll('.pkt[aria-pressed=true]').forEach((x) => x.setAttribute('aria-pressed', false)); };
+function pokazDymek(b) {
+  const otwarty = $('.dymek')?.dataset.dla === b.dataset.pkt;
+  zamknijDymek();
+  if (otwarty) { return; }
+  const [v, c, n] = b.dataset.pkt.split(':'), foto = b.closest('.foto'), d = document.createElement('div');
+  d.className = 'dymek'; d.dataset.dla = b.dataset.pkt;
+  d.innerHTML = PUNKTY[v + ':' + c][+n][2].map((id) => SPRZET.find((i) => i.v === v && i.comp === c && i.id === id)).filter(Boolean)
+    .map((i) => `<button data-go="#/sprzet/${i.i}"><b>${esc(i.name)}</b><span class="ilosc">${esc(i.qty)}${i.nr ? ' · nr ' + esc(i.nr) : ''}</span>${podstawowe(i).map(([k, x]) => `<span><i>${esc(k)}</i> ${esc(x)}</span>`).join('')}</button>`).join('');
+  b.setAttribute('aria-pressed', true);
+  foto.append(d);
+  // Nad punktem, a gdy brakuje miejsca pod górną belką, to pod nim
+  const f = foto.getBoundingClientRect(), p = b.getBoundingClientRect(), x = p.left + p.width / 2 - f.left, y = p.top + p.height / 2 - f.top;
+  const ODSTEP = 16, BRZEG = 6, lewo = Math.max(BRZEG, Math.min(x - d.offsetWidth / 2, f.width - d.offsetWidth - BRZEG));
+  const nad = f.top + y - d.offsetHeight - ODSTEP > $('#belka').getBoundingClientRect().bottom;
+  d.classList.toggle('pod', !nad);
+  d.style.cssText = `left:${lewo}px;top:${nad ? y - d.offsetHeight - ODSTEP : y + ODSTEP}px;--ogon:${x - lewo}px`;
+}
+
+// Zdjęcia trzymane w pamięci, żeby ekran pokazywał je od razu
+const zapas = new Map();
+const wczytaj = (src) => { if (src && !zapas.has(src)) { const i = new Image(); i.src = src; i.decode?.().catch(() => {}); zapas.set(src, i); } };
+// Wstawia gotowe zdjęcie zamiast nowego znacznika, który przeglądarka wczytywałaby od początku
+const wstawGotowe = () => P2.querySelectorAll('.bok img, .foto img').forEach((i) => {
+  const g = zapas.get(i.getAttribute('src'));
+  if (!g?.complete || !g.naturalWidth || g.isConnected) { return; }
+  g.getAttributeNames().filter((a) => a !== 'src').forEach((a) => g.removeAttribute(a));
+  i.getAttributeNames().filter((a) => a !== 'src').forEach((a) => g.setAttribute(a, i.getAttribute(a)));
+  i.replaceWith(g);
+});
+const wczytajBoki = () => SERIA.forEach((v) => ['k','d'].forEach((s) => wczytaj(BOKI[v][s].src)));
+const wczytajSkrytki = (vid) => Object.values(D.vehicles[vid]?.zone_map || {}).forEach((m) => { if (m._photo && !BRAK_ZDJEC.includes(m._photo)) { wczytaj(ZDJ + m._photo); } });
+
 /* ---------- EKRANY ---------- */
-const stan = {woz:'v1', nowosci:'przepisy', zakladka:'sprzet', filtr:null, opis:false, ile:40};
+const stan = {nowosci:'przepisy', zakladka:'sprzet', filtr:null, opis:false, ile:40};
 
 // Przyciski widoczne tylko przy włączonej edycji: [[polecenie, napis]]
 const edycja = (l) => EDYCJA() ? `<div class="tagi edy">${l.map(([p, n]) => `<button data-ed="${esc(p)}">${n}</button>`).join('')}</div>` : '';
@@ -354,9 +395,7 @@ function ekranStart() {
   return `<div class="gora">${pole()}</div><main id="tresc">${trescStart()}</main>`;
 }
 function trescStart() {
-  const v = WOZY.includes(stan.woz) ? stan.woz : WOZY[0];
-  return `${wyborWozu(v)}${scena(v)}${boki(v)}
-  ${wejscie('#/woz/' + v, 'Skrytki, kierowca i dane ' + KROTKO[v], odm(SPRZET.filter((i) => i.v === v).length, 'pozycja','pozycje','pozycji') + ' w spisie')}
+  return `<div class="wybor">${WOZY.map((v) => `<button data-go="#/woz/${v}"><b>${KROTKO[v]}</b><span>${odm(SPRZET.filter((i) => i.v === v).length, 'pozycja','pozycje','pozycji')}</span></button>`).join('')}</div>
   ${wejscie('#/garaz', 'Garaż JRG', odm(SPRZET.filter((i) => i.v === 'garaz').length,'pozycja','pozycje','pozycji'))}
   ${INNE_WOZY.map((x) => wejscie('#/woz/' + x, D.vehicles[x].name, D.vehicles[x].sub)).join('')}${edycja([['pojazdNowy', 'Dodaj pojazd']])}
   <h2>Ile mamy i gdzie leży</h2>
@@ -456,7 +495,7 @@ function ekranWoz(vid, cid, widok) {
   const zakl = [['','skrytki','Skrytki'], ['/kierowca','kierowca','Kierowca'], ['/dane','dane','Dane']];
   let t = '';
   if (widok === 'skrytki') {
-    t = scena(vid) + boki(vid) + `<div class="tagi">${v.compartments.map((c) => `<button data-go="#/woz/${vid}/${c.id}">${esc(c.label || c.name)}</button>`).join('')}</div>`;
+    t = obieStrony(vid) + `<div class="tagi" style="margin-top:16px">${v.compartments.map((c) => `<button data-go="#/woz/${vid}/${c.id}">${esc(c.label || c.name)}</button>`).join('')}</div>` + resztaWozu(vid);
   }
   if (widok === 'kierowca') {
     const kit = D.kit[vid] || [], m = SPRZET.filter((i) => i.v === vid && (kit.includes(i.id) || kit.includes(i.id + ':' + i.comp))).sort((a, b) => a.name.localeCompare(b.name, 'pl'));
@@ -621,6 +660,7 @@ function rysuj() {
   };
   powrot = null;
   e.innerHTML = (ekrany[p[0]] || ekranStart)();
+  wstawGotowe();
   belka();
   pasek(DZIAL[p[0]] ?? 0);
   obecny = h;
@@ -630,6 +670,7 @@ function rysuj() {
   rysuj.wstecz = false;
   licz();
   podepnijModel();
+  if (p[0] === 'woz') { wczytajSkrytki(p[1]); }
   if (p[0] === 'sprzet') { window.loadItemPhotos(SPRZET.filter((i) => i.id === p[1])); }
 }
 // Stała belka: powrót albo nazwa, a po prawej zawsze te same cztery przyciski
@@ -689,7 +730,7 @@ function odswiezPoZmianie() {
   czekaOdswiezenie = setTimeout(() => {
     if (!nowyWidok() || !ZYWE.test(location.hash || '#/')) { return; }
     const q = document.activeElement?.id === 'q' && $('#q').value;
-    if (q === false) { if (!$('#info .info')) { odswiezListe(); } return; }
+    if (q === false) { if (!$('.dymek')) { odswiezListe(); } return; }
     $('#tresc').innerHTML = q.trim() ? trescWynikow(q) : trescStart(); podepnijModel();
   }, 120);
 }
@@ -763,21 +804,16 @@ document.addEventListener('keydown', (e) => {
 });
 P2.addEventListener('click', (e) => {
   const t = (s) => e.target.closest(s);
+  if (!t('.pkt') && !t('.dymek')) { zamknijDymek(); }
   if (t('#czysc')) { $('#q').value = ''; szukaj(''); $('#q').focus(); return; }
   if (t('[data-wstecz]')) { wroc(); return; }
   if (t('[data-fn]')) { const [f, ...a] = t('[data-fn]').dataset.fn.split(':'); FUNKCJE[f](a.join(':')); return; }
   if (t('[data-ed]')) { const [f, ...a] = t('[data-ed]').dataset.ed.split(':'); EDYTUJ[f](...a); return; }
   if (t('[data-ponow]')) { bladNowosci = false; rysuj(); return; }
-  if (t('[data-bok]') && $('[data-gba]')) { $('[data-gba]').innerHTML = gbaFoto(t('[data-bok]').dataset.bok); return; }
+  if (t('[data-model]')) { const v = t('[data-model]').dataset.model; $('#model3d').innerHTML = scena(v) + boki(v); podepnijModel(); return; }
   if (t('[data-bok]')) { window.Model?.strona(t('[data-bok]').dataset.bok); return; }
-  if (t('[data-woz]')) { stan.woz = t('[data-woz]').dataset.woz; odswiezListe(); return; }
   if (t('[data-now]')) { stan.nowosci = t('[data-now]').dataset.now; rysuj(); return; }
-  if (t('[data-pkt]')) {
-    const b = t('[data-pkt]'), [v, c, n] = b.dataset.pkt.split(':');
-    P2.querySelectorAll('[data-pkt]').forEach((x) => x.setAttribute('aria-pressed', x === b));
-    $('#info').innerHTML = PUNKTY[v + ':' + c][+n][2].map((id) => SPRZET.find((i) => i.v === v && i.comp === c && i.id === id)).filter(Boolean).map((i) => `<div class="info"><b>${esc(i.name)}</b>${i.nr ? `<span class="nr">${esc(i.nr)}</span> ` : ''}${esc(i.qty)}${daneKrotko(i)}</div>`).join('');
-    $('#info').scrollIntoView({block: 'nearest', behavior: 'smooth'}); return;
-  }
+  if (t('[data-pkt]')) { pokazDymek(t('[data-pkt]')); return; }
   if (t('[data-filtr]')) { const f = t('[data-filtr]').dataset.filtr; stan.filtr = f && f !== stan.filtr ? f : null; odswiezListe(); return; }
   if (t('[data-zakl]')) { stan.auto = false; stan.zakladka = t('[data-zakl]').dataset.zakl; stan.ile = 40; rysuj(); return; }
   if (t('[data-opis]')) { stan.opis = true; odswiezListe(); return; }
@@ -790,5 +826,6 @@ P2.addEventListener('click', (e) => {
 stan.auto = true;
 history.replaceState({g: 0}, '', location.hash || '#/');
 rysuj();
+wczytajBoki();
 setTimeout(pobierzNowosci, 4000); // w tle, żeby nowości były też bez zasięgu
 })();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pomocnik-strazaka-v13';
+const CACHE_NAME = 'pomocnik-strazaka-v14';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -11,6 +11,10 @@ const SHELL_FILES = [
   './images/gba-bok-d.jpg',
   './images/gba-przod.jpg',
   './images/gba-tyl.jpg',
+  './images/gcba-bok-k.jpg',
+  './images/gcba-bok-d.jpg',
+  './images/scd-bok-k.jpg',
+  './images/scd-bok-d.jpg',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -45,7 +49,7 @@ const SHELL_FILES = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_FILES))
+      .then((cache) => cache.addAll(SHELL_FILES.map((f) => new Request(f, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -80,6 +84,22 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
   if (isFirebaseRequest(url)) return;
+
+  /* Zdjęcia i silnik 3D od razu z pamięci telefonu, bez pytania serwera: mają się pokazać natychmiast.
+     Po podmianie takiego pliku trzeba podnieść numer w CACHE_NAME. */
+  const sciezka = new URL(url).pathname;
+  if (url.startsWith(self.registration.scope) && (sciezka.includes('/images/') || sciezka.endsWith('/three.min.js'))) {
+    event.respondWith(
+      caches.match(event.request).then((zapisane) => zapisane || fetch(event.request).then((response) => {
+        if (response.status === 200) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      }))
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(event.request, { cache: 'no-store' }).then((response) => {
