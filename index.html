@@ -8,10 +8,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Pomocnik Strażaka">
+  <meta name="apple-mobile-web-app-title" content="998">
   <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="dark light">
-<title>Pomocnik Strażaka</title>
+<title>998</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html { height: 100%; }
@@ -787,7 +787,7 @@ select.edit-input{-webkit-appearance:none;appearance:none}
   <div class="nav-header">
     <div class="nav-header-inner">
       <div class="nav-title" style="text-align:left;padding-left:8px">
-        <div class="nav-title-text" style="font-size:28px;font-weight:800">Pomocnik Strażaka</div>
+        <div class="nav-title-text" style="font-size:28px;font-weight:800">998</div>
       </div>
       <div class="nav-right">
         <button class="nav-btn" onclick="forceRefreshApp()" id="refresh-btn" style="font-size:18px" title="Wymuś odświeżenie">⟳</button>
@@ -2013,7 +2013,7 @@ function exportBackup(){
     var blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
-    a.href=url; a.download='pomocnik-strazaka-kopia-'+new Date().toISOString().slice(0,10)+'.json';
+    a.href=url; a.download='998-kopia-'+new Date().toISOString().slice(0,10)+'.json';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url);},2000);
   });

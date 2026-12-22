@@ -1,4 +1,4 @@
-/* Pomocnik Strażaka 2.0: ekran główny, szukanie, wozy, akcja, wiedza, nowości.
+/* 998 (dawniej Pomocnik Strażaka 2.0): ekran główny, szukanie, wozy, akcja, wiedza, nowości.
    Dane, chmura, edycja, fiszki, biblioteka i Biuro zostają w index.html ("stare ekrany").
 
    index.html (D, EDITS, showX) --> przelicz() --> ekrany w #ekran
@@ -636,7 +636,7 @@ function rysuj() {
 function belka() {
   const noc = document.documentElement.dataset.theme === 'dark';
   const guzik = (atr, ikona, opis, on) => `<button ${atr} aria-label="${opis}" title="${opis}" ${on === undefined ? '' : `aria-pressed="${!!on}"`}>${ikona}</button>`;
-  $('#belka').innerHTML = (powrot ? `<button class="wstecz" data-wstecz>${I.wstecz}<span>${esc(powrot)}</span></button>` : '<button class="nazwa" data-go="#/">Pomocnik Strażaka</button>')
+  $('#belka').innerHTML = (powrot ? `<button class="wstecz" data-wstecz>${I.wstecz}<span>${esc(powrot)}</span></button>` : '<button class="nazwa" data-go="#/">998</button>')
     + guzik('data-go="#/"', I.dom, 'Strona główna') + guzik('data-fn="odswiez"', I.odswiez, 'Odśwież aplikację') + guzik('data-fn="edycja"', I.edycja, 'Edycja danych', EDYCJA()) + guzik('id="motyw"', noc ? I.dzien : I.noc, noc ? 'Tryb jasny' : 'Tryb ciemny');
 }
 function pasek(akt) { $('#pas').innerHTML = DZIALY.map(([go, n, i], k) => `<button data-go="${go}" ${k === akt ? 'aria-current="page"' : ''}>${i}${n}</button>`).join(''); }
