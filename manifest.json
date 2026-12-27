@@ -1,6 +1,6 @@
 {
-  "name": "998",
-  "short_name": "998",
+  "name": "Pomocnik Strażaka",
+  "short_name": "Pomocnik",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
