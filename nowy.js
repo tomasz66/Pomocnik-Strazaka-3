@@ -599,6 +599,17 @@ const ekranCzujniki = () => `${gora('Akcja')}<main><h1>Progi alarmowe</h1>${wind
 // Licznik autopompy: w GBA i GCBA po przecinku są minuty (47,09 = 47 h 9 min), w SCD dziesiąte części godziny (0,1 = 6 min)
 const LICZNIK_MINUTY = {wzor: /^(\d+)[,.]([0-5]\d)$/, mnoznik: 1, opis: 'Po przecinku minuty, zawsze dwie cyfry: 47,09 to 47 h 9 min.'};
 const LICZNIK_DZIESIATE = {wzor: /^(\d+)[,.](\d)$/, mnoznik: 6, opis: 'Po przecinku jedna cyfra: 0,1 to 6 minut.'};
+// Opisy liczników z Obsługi GBA, Wiedzy i przypomnień kierowcy (DRIVER_NOTES w index.html)
+Object.assign(LICZNIK_MINUTY, {
+  haslo: '0,01 = 1 minuta',
+  odczyty: [['12,45','12 godzin i 45 minut'], ['12,59','12 godzin i 59 minut'], ['13,00','następna minuta po 12,59']],
+  uwaga: 'Licznik liczy jak zegar. Po przecinku są minuty (od 00 do 59), a nie części godziny: 12,50 to 12 godzin i 50 minut, a nie 12 i pół godziny.',
+});
+Object.assign(LICZNIK_DZIESIATE, {
+  haslo: '0,1 = 6 minut',
+  odczyty: [['0,1','6 minut'], ['0,5','30 minut'], ['1,0','1 godzina']],
+  uwaga: 'Licznik jest dziesiętny. Po przecinku są dziesiąte części godziny, a nie minuty.',
+});
 const KARTA_WOZY = {v1: ['GBA', 'Volvo', LICZNIK_MINUTY], v2: ['GCBA', 'Volvo', LICZNIK_MINUTY], v3: ['SCD', 'Iveco', LICZNIK_DZIESIATE]};
 const KARTA_KLUCZ = 'karta-zdarzenia-2', DOBA = 1440, POSTOJ_CO = 5;
 // Wiersze jak na papierze: [pole i podpis "od", pole i podpis "do", pole stanu pompy]
@@ -656,8 +667,11 @@ function ekranKarta() {
     <div class="poprz"><span>Poprzedni stan pompy</span>${stanPompy('pompa0', 'Poprzedni stan pompy')}</div>
     <table><tr><th colspan="2">Godziny</th><th>Napęd urządzeń</th><th>Stan licznika</th><th>Praca na postoju</th></tr>${wiersze}</table>
     <div id="w-karta" aria-live="polite"></div>
-    <p class="szare maly">${licznik.opis}</p>
-    <button class="wiecej" data-karta-nowa>Nowy wpis</button></main>`;
+    <button class="wiecej" data-karta-nowa>Nowy wpis</button>
+    <h2>Jak czytać licznik ${KARTA_WOZY[karta.woz][0]}</h2><p class="wynik">${licznik.haslo}</p>
+    <dl>${licznik.odczyty.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p class="opis">${licznik.uwaga}</p>
+    <h2>Jak liczyć postój</h2><ul class="opis"><li>Czas pompy wpisz co do minuty, tak jak wskazuje licznik.</li><li>Postój wpisz co 5 minut: 5, 10, 15 i tak dalej.</li><li>Pompa i postój razem nie mogą przekroczyć realnego czasu pracy.</li></ul>
+    <p class="opis">Przykład: od 7:40 do 7:56 jest 16 minut, pompa 6, więc postój 10. Od 7:40 do 7:50 jest 10 minut, pompa 6, więc zamiast postoju kreska.</p></main>`;
 }
 
 function pokazKarte() {
