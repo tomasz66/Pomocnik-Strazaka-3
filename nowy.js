@@ -582,7 +582,7 @@ function ekranHaslo(id, bi, q = '') {
 
 function ekranAkcja() {
   return `<main><h1>Akcja</h1>
-    ${wejscie('#/karta', 'Karta zdarzenia', 'Kilometry, autopompa i praca na postoju')}
+    ${wejscie('#/karta', 'Karta zdarzenia', 'Praca pompy i postój')}
     <h2>Na ile starczy powietrza</h2>
     <div class="licz" data-licz="powietrze"><label>Butla (l)<input inputmode="decimal" value="6"></label><label>Ciśnienie (bar)<input inputmode="decimal" value="300"></label><label>Zużycie (l/min)<input inputmode="decimal" value="30"></label></div><p class="wynik" id="w-powietrze"></p><p class="szare maly">Wzór jak w Taktyce. Realnie w butli jest ok. 10% mniej powietrza.</p>
     <h2>Zużyty tlen do karty KPP</h2>
@@ -597,21 +597,14 @@ const ekranCzujniki = () => `${gora('Akcja')}<main><h1>Progi alarmowe</h1>${wind
 
 /* ---------- KARTA ZDARZENIA ---------- */
 // Licznik autopompy: w GBA i GCBA po przecinku są minuty (47,09 = 47 h 9 min), w SCD dziesiąte części godziny (0,1 = 6 min)
-const LICZNIK_MINUTY = {wzor: /^(\d+)[,.]([0-5]\d)$/, mnoznik: 1, przyklad: '0,00', opis: 'Po przecinku minuty, zawsze dwie cyfry: 47,09 to 47 h 9 min.'};
-const LICZNIK_DZIESIATE = {wzor: /^(\d+)[,.](\d)$/, mnoznik: 6, przyklad: '0,0', opis: 'Po przecinku jedna cyfra: 0,1 to 6 minut.'};
+const LICZNIK_MINUTY = {wzor: /^(\d+)[,.]([0-5]\d)$/, mnoznik: 1, opis: 'Po przecinku minuty, zawsze dwie cyfry: 47,09 to 47 h 9 min.'};
+const LICZNIK_DZIESIATE = {wzor: /^(\d+)[,.](\d)$/, mnoznik: 6, opis: 'Po przecinku jedna cyfra: 0,1 to 6 minut.'};
 const KARTA_WOZY = {v1: ['GBA', 'Volvo', LICZNIK_MINUTY], v2: ['GCBA', 'Volvo', LICZNIK_MINUTY], v3: ['SCD', 'Iveco', LICZNIK_DZIESIATE]};
-const KARTA_KLUCZ = 'karta-zdarzenia', DOBA = 1440, POSTOJ_CO = 5;
-// Pola karty ułożone jak wiersze na papierze: [pole, napis, rodzaj]
-const KARTA_POLA = {
-  akcja: [
-    ['Poprzedni wpis', [['km0','Licznik km','km'],['pompa0','Stan pompy','mtg']]],
-    ['Pierwszy wiersz', [['wyjazd','Wyjazd','czas'],['przyjazd','Na miejscu','czas'],['km1','Licznik km','km'],['pompa1','Stan pompy','mtg']]],
-    ['Drugi wiersz', [['koniec','Zakończenie','czas'],['powrot','Powrót','czas'],['km2','Licznik km','km'],['pompa2','Stan pompy','mtg']]],
-  ],
-  rozruch: [
-    ['Poprzedni wpis', [['pompa0','Stan pompy','mtg']]],
-    ['Rozruch', [['wyjazd','Od','czas'],['powrot','Do','czas'],['km2','Licznik km','km'],['pompa1','Stan pompy','mtg']]],
-  ],
+const KARTA_KLUCZ = 'karta-zdarzenia-2', DOBA = 1440, POSTOJ_CO = 5;
+// Wiersze jak na papierze: [pole i podpis "od", pole i podpis "do", pole stanu pompy]
+const KARTA_WIERSZE = {
+  akcja: [[['wyjazd','wyjazd'], ['przyjazd','na miejscu'], 'pompa1'], [['koniec','koniec'], ['powrot','powrót'], 'pompa2']],
+  rozruch: [[['wyjazd','od'], ['powrot','do'], 'pompa1']],
 };
 
 // Wpisy zostają w telefonie, osobno dla każdego wozu, żeby nie zginęły po zamknięciu aplikacji
@@ -630,18 +623,16 @@ function ileMinut(a, b) {
 }
 
 function policzKarte(k, licznik) {
-  const akcja = k.tryb === 'akcja', liczba = (t) => (/^\d+$/.test((t || '').trim()) ? +t : null);
+  const akcja = k.tryb === 'akcja';
   // Na akcji liczymy dopiero, gdy są wszystkie cztery godziny
   const komplet = k.wyjazd && k.powrot && (!akcja || (k.przyjazd && k.koniec));
   const realny = !komplet ? null : akcja ? ileMinut(k.przyjazd, k.koniec) : ileMinut(k.wyjazd, k.powrot);
-  const pompa = roznica(minutyLicznika(k.pompa0, licznik), minutyLicznika(k.pompa1, licznik));
-  const pompaPowrot = akcja ? roznica(minutyLicznika(k.pompa1, licznik), minutyLicznika(k.pompa2, licznik)) : null;
-  const kmTam = akcja ? roznica(liczba(k.km0), liczba(k.km1)) : null, kmPowrot = akcja ? roznica(liczba(k.km1), liczba(k.km2)) : null;
+  const stany = [k.pompa0, k.pompa1, akcja ? k.pompa2 : ''].map((t) => minutyLicznika(t, licznik));
+  const pompa = roznica(stany[0], stany[1]), pompaPowrot = roznica(stany[1], stany[2]);
   const uwagi = [];
 
-  if ([k.pompa0, k.pompa1, akcja ? k.pompa2 : ''].some((t) => t?.trim() && minutyLicznika(t, licznik) === null)) { uwagi.push('Zły zapis stanu pompy. ' + licznik.opis); }
-  if (pompa < 0 || pompaPowrot < 0) { uwagi.push('Stan pompy jest mniejszy niż w poprzednim wpisie.'); }
-  if (kmTam < 0 || kmPowrot < 0) { uwagi.push('Stan kilometrów maleje. Sprawdź licznik.'); }
+  if ([k.pompa0, k.pompa1, akcja ? k.pompa2 : ''].some((t, i) => t?.trim() && stany[i] === null)) { uwagi.push('Zły zapis stanu pompy. ' + licznik.opis); }
+  if (pompa < 0 || (pompaPowrot !== null && pompaPowrot < 0)) { uwagi.push('Stan pompy jest mniejszy niż w poprzednim wpisie.'); }
   // Godziny wpisane nie po kolei razem obiegają zegar więcej niż raz
   const etapy = [ileMinut(k.wyjazd, k.przyjazd), ileMinut(k.przyjazd, k.koniec), ileMinut(k.koniec, k.powrot)];
   const poKolei = !akcja || etapy.reduce((a, b) => a + b, 0) < DOBA;
@@ -650,42 +641,66 @@ function policzKarte(k, licznik) {
 
   const gotowe = poKolei && realny !== null && pompa !== null && pompa >= 0 && pompa <= realny;
   const postoj = gotowe ? Math.floor((realny - pompa) / POSTOJ_CO) * POSTOJ_CO : null;
-  return {akcja, realny, pompa, pompaPowrot, kmTam, kmPowrot, postoj, uwagi};
+  return {akcja, realny, pompa, pompaPowrot, postoj, uwagi};
 }
 
+// Formularz wygląda jak papierowa karta: szare kratki się wpisuje, białe liczą się same
 function ekranKarta() {
   const k = wpisKarty(), licznik = KARTA_WOZY[karta.woz][2];
-  const RODZAJ = {czas: 'type="time"', km: 'inputmode="numeric" autocomplete="off"', mtg: `inputmode="decimal" autocomplete="off" placeholder="${licznik.przyklad}"`};
-  const pola = (lista) => lista.map(([id, n, r]) => `<label>${n}<input data-karta="${id}" ${RODZAJ[r]} value="${esc(k[id])}"></label>`).join('');
   const wybor = (pole, lista, akt) => `<div class="seg">${lista.map(([id, n, pod]) => `<button data-karta-${pole}="${id}" aria-pressed="${id === akt}">${n}${pod ? `<small>${pod}</small>` : ''}</button>`).join('')}</div>`;
+  const godzina = ([id, n]) => `<td class="wpisz"><button data-karta-czas="${id}" aria-label="${n} ${k[id] || 'puste'}"><small>${n}</small><b>${k[id] || ''}</b></button></td>`;
+  const stanPompy = (id, opis) => `<input inputmode="decimal" autocomplete="off" aria-label="${opis}" data-karta="${id}" value="${esc(k[id])}">`;
+  const wiersze = KARTA_WIERSZE[k.tryb].map(([od, dokad, pompa], i) => `<tr>${godzina(od)}${godzina(dokad)}<td id="k-pompa${i}"></td><td class="wpisz">${stanPompy(pompa, 'Stan pompy, wiersz ' + (i + 1))}</td><td id="k-postoj${i}"></td></tr>`).join('');
   return `${gora()}<main class="karta-z"><h1>Karta zdarzenia</h1>
     ${wybor('woz', Object.entries(KARTA_WOZY).map(([id, w]) => [id, w[0], w[1]]), karta.woz)}${wybor('tryb', [['akcja','Akcja'],['rozruch','Rozruch']], k.tryb)}
-    ${KARTA_POLA[k.tryb].map(([n, l]) => `<h2>${n}</h2><div class="licz dwa">${pola(l)}</div>`).join('')}
-    <p class="szare maly">${licznik.opis}${k.tryb === 'akcja' ? ' W drugim wierszu stan pompy wpisz tylko wtedy, gdy się zmienił.' : ''}</p>
-    <h2>Do przepisania na kartę</h2><div id="w-karta" aria-live="polite"></div>
+    <div class="poprz"><span>Poprzedni stan pompy</span>${stanPompy('pompa0', 'Poprzedni stan pompy')}</div>
+    <table><tr><th colspan="2">Godziny</th><th>Napęd urządzeń</th><th>Stan licznika</th><th>Praca na postoju</th></tr>${wiersze}</table>
+    <div id="w-karta" aria-live="polite"></div>
+    <p class="szare maly">${licznik.opis}</p>
     <button class="wiecej" data-karta-nowa>Nowy wpis</button></main>`;
 }
 
 function pokazKarte() {
   const cel = $('#w-karta'); if (!cel) { return; }
-  const k = wpisKarty(), w = policzKarte(k, KARTA_WOZY[karta.woz][2]);
+  const w = policzKarte(wpisKarty(), KARTA_WOZY[karta.woz][2]);
   const uwagi = document.activeElement?.dataset?.karta ? [] : w.uwagi; // w trakcie pisania liczba jest niepełna, więc nie ostrzegamy
-  const pole = (x) => esc(x || ''), ile = (n) => (n === null || n < 0 ? '' : n || '-');
-  const mtg = (t) => pole(t).replace('.', ',');
-  const praca = [ile(w.pompa), w.pompa === 0 ? '-' : mtg(k.pompa1), ile(w.postoj)];
-  const wiersze = w.akcja
-    ? [[pole(k.wyjazd), pole(k.przyjazd), pole(k.km1), ile(w.kmTam), ...praca], [pole(k.koniec), pole(k.powrot), pole(k.km2), ile(w.kmPowrot), w.pompaPowrot > 0 ? w.pompaPowrot : '-', w.pompaPowrot > 0 ? mtg(k.pompa2) : '-', '-']]
-    : [[pole(k.wyjazd), pole(k.powrot), pole(k.km2), '-', ...praca]];
-  const suma = w.postoj === null ? `<p class="szare">Postój policzy się, gdy wpiszesz ${w.akcja ? 'wszystkie cztery godziny' : 'obie godziny'}, poprzedni i nowy stan pompy.</p>`
-    : `<p class="wynik">Postój ${w.postoj || 'kreska'}${w.postoj ? ' min' : ''}</p><p>Pompa ${w.pompa} + postój ${w.postoj} = <b>${w.pompa + w.postoj} min</b>. Realny czas${w.akcja ? ' na miejscu' : ''}: <b>${w.realny} min</b>.</p>`;
-  cel.innerHTML = `<table><tr>${['Od','Do','Licznik','Km','Napęd','Mtg','Postój'].map((n) => `<th>${n}</th>`).join('')}</tr>${wiersze.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`
-    + uwagi.map((u) => `<p class="uwaga">${esc(u)}</p>`).join('') + (uwagi.length && w.postoj === null ? '' : suma);
+  const ile = (n) => (n === null || n < 0 ? '' : n || '-');
+  $('#k-pompa0').textContent = ile(w.pompa); $('#k-postoj0').textContent = ile(w.postoj);
+  if (w.akcja) { $('#k-pompa1').textContent = ile(w.pompaPowrot) || '-'; $('#k-postoj1').textContent = '-'; }
+
+  const suma = w.postoj === null ? `<p class="szare">Postój policzy się, gdy wpiszesz ${w.akcja ? 'cztery godziny' : 'obie godziny'} oraz poprzedni i nowy stan pompy.</p>`
+    : `<p>Pompa ${w.pompa} + postój ${w.postoj} = <b>${w.pompa + w.postoj} min</b>. Realny czas${w.akcja ? ' na miejscu' : ''}: <b>${w.realny} min</b>.</p>`;
+  cel.innerHTML = uwagi.map((u) => `<p class="uwaga">${esc(u)}</p>`).join('') + (uwagi.length && w.postoj === null ? '' : suma);
 }
 
-// Końcowe stany liczników przechodzą do następnego wpisu jako poprzednie
+// Karuzela godzin: startuje od wpisanej godziny, a w pustym polu od aktualnej w Polsce. Zapisuje dopiero "Gotowe"
+const ROLKA_WYS = 44, ROLKA_KOPIE = 7; // wysokość pozycji jak w CSS; kopie listy, żeby po 59 szło dalej 00
+const dwieCyfry = (n) => String(n).padStart(2, '0');
+const terazWPolsce = () => new Intl.DateTimeFormat('pl-PL', {timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date());
+const zamknijRolke = () => $('.rolka')?.remove();
+function otworzRolke(id, napis) {
+  zamknijRolke();
+  const start = (wpisKarty()[id] || terazWPolsce()).split(':').map(Number);
+  const kolumna = (ile, opis) => `<div class="kol" data-ile="${ile}" aria-label="${opis}">${Array.from({length: ile * ROLKA_KOPIE}, (_, i) => `<i>${dwieCyfry(i % ile)}</i>`).join('')}</div>`;
+  P2.insertAdjacentHTML('beforeend', `<div class="rolka" data-pole="${id}"><div class="arkusz" role="dialog" aria-label="${esc(napis)}"><header><button data-rolka="wyczysc">Wyczyść</button><b>${esc(napis)}</b><button data-rolka="gotowe">Gotowe</button></header><div class="kola">${kolumna(24, 'Godziny')}<span>:</span>${kolumna(60, 'Minuty')}</div></div></div>`);
+  P2.querySelectorAll('.rolka .kol').forEach((k, i) => { k.scrollTop = (Math.floor(ROLKA_KOPIE / 2) * k.dataset.ile + start[i]) * ROLKA_WYS; });
+}
+function klikRolki(e) {
+  const guzik = e.target.closest('[data-rolka]')?.dataset.rolka, r = $('.rolka');
+  if (!guzik) {
+    if (e.target.matches('.kol i')) { e.target.parentElement.scrollTo({top: [...e.target.parentElement.children].indexOf(e.target) * ROLKA_WYS, behavior: 'smooth'}); }
+    if (e.target === r) { zamknijRolke(); } // dotknięcie obok: bez zmian
+    return;
+  }
+  const godzina = [...r.querySelectorAll('.kol')].map((k) => dwieCyfry(Math.round(k.scrollTop / ROLKA_WYS) % k.dataset.ile)).join(':');
+  wpisKarty()[r.dataset.pole] = guzik === 'gotowe' ? godzina : '';
+  zapiszKarte(); zamknijRolke(); odswiezListe();
+}
+
+// Końcowy stan pompy przechodzi do następnego wpisu jako poprzedni
 function nowaKarta() {
   const k = wpisKarty();
-  karta.wpisy[karta.woz] = {tryb: k.tryb, km0: k.km2 || k.km0, pompa0: (k.tryb === 'akcja' && k.pompa2) || k.pompa1 || k.pompa0};
+  karta.wpisy[karta.woz] = {tryb: k.tryb, pompa0: (k.tryb === 'akcja' && k.pompa2) || k.pompa1 || k.pompa0};
   zapiszKarte(); rysuj();
 }
 
@@ -742,6 +757,7 @@ const miejscaCzytania = {};
 let obecny = null, glebokosc = 0;
 
 function rysuj() {
+  zamknijRolke();
   const h = location.hash || '#/', p = h.slice(2).split('/').map(decodeURIComponent);
   if (p[0] === 's') { wrocDoStarego(p[1]); return; }
   pokazNowy();
@@ -918,9 +934,11 @@ P2.addEventListener('click', (e) => {
   if (t('[data-opis]')) { stan.opis = true; odswiezListe(); return; }
   if (t('[data-ile]')) { stan.ile += 40; odswiezListe(); return; }
   if (t('[data-zamien]')) { history.replaceState(history.state, '', t('[data-zamien]').dataset.zamien); rysuj(); return; }
+  if (t('.rolka')) { klikRolki(e); return; }
+  if (t('[data-karta-czas]')) { document.activeElement?.blur(); otworzRolke(t('[data-karta-czas]').dataset.kartaCzas, t('[data-karta-czas] ').querySelector('small').textContent); return; }
   if (t('[data-karta-woz]')) { karta.woz = t('[data-karta-woz]').dataset.kartaWoz; zapiszKarte(); odswiezListe(); return; }
   if (t('[data-karta-tryb]')) { wpisKarty().tryb = t('[data-karta-tryb]').dataset.kartaTryb; zapiszKarte(); odswiezListe(); return; }
-  if (t('[data-karta-nowa]')) { if (confirm('Wyczyścić ten wpis? Końcowe stany liczników zostaną jako poprzednie.')) { nowaKarta(); } return; }
+  if (t('[data-karta-nowa]')) { if (confirm('Wyczyścić ten wpis? Ostatni stan pompy zostanie jako poprzedni.')) { nowaKarta(); } return; }
   if (t('#motyw')) { window.toggleTheme(); belka(); return; }
   if (t('[data-lupa]')) { window.openPhotoLightbox(t('[data-lupa]').src); return; }
   if (t('[data-go]')) { idz(t('[data-go]').dataset.go); }

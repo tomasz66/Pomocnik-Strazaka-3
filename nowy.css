@@ -154,16 +154,36 @@ html{background:var(--tlo2)}
 #p2 .licz input{width:100%;height:50px;margin-top:4px;font:inherit;font-size:20px;font-weight:650;color:var(--ink);background:var(--tlo2);border:2px solid transparent;border-radius:var(--r);padding:0 10px}
 #p2 .licz input:focus{border-color:var(--ink);outline:0}
 #p2 .wynik{font-size:24px;font-weight:750;letter-spacing:-.02em}
-#p2 .licz.dwa{grid-template-columns:1fr 1fr}
-#p2 .licz label{min-width:0}
-#p2 .licz input[type=time]{display:block;min-width:0;-webkit-appearance:none;appearance:none}
-#p2 .licz input[type=time]::-webkit-date-and-time-value{text-align:left}
-#p2 .licz input::placeholder{color:var(--ink2);opacity:.55;font-weight:500}
 #p2 .karta-z .seg{margin-top:12px}
-#p2 .karta-z table{margin-bottom:14px;font-variant-numeric:tabular-nums}
-#p2 .karta-z th{font-size:12px;color:var(--ink2);font-weight:600}
-#p2 .karta-z th,#p2 .karta-z td{padding:10px 4px;border:1px solid var(--linia);text-align:center;white-space:nowrap}
-#p2 .karta-z td{font-size:15px;font-weight:650;height:44px}
+#p2 .karta-z table{table-layout:fixed;width:calc(100% + 16px);margin:20px -8px 14px;font-variant-numeric:tabular-nums}
+#p2 .karta-z th,#p2 .karta-z td{border:1.5px solid var(--woz-linia);padding:0;text-align:center;vertical-align:middle}
+#p2 .karta-z th{font-size:13px;line-height:1.2;color:var(--ink2);font-weight:600;padding:8px 2px}
+#p2 .karta-z th:first-child{width:43%}
+#p2 .karta-z th:nth-child(3){width:22%}
+#p2 .karta-z td{height:70px;font-size:22px;font-weight:750}
+#p2 .karta-z .wpisz{background:var(--tlo2)}
+#p2 .karta-z .poprz{display:flex;align-items:center;justify-content:space-between;margin:18px 0 0;font-weight:600}
+#p2 .karta-z .poprz input{width:118px;height:48px;background:var(--tlo2);border:1.5px solid var(--woz-linia);border-radius:8px}
+#p2 .karta-z .poprz input:focus{border-color:var(--cz)}
+#p2 .karta-z td button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:70px;padding:9px 0 12px}
+#p2 .karta-z td small{font-size:12px;line-height:1.2;font-weight:500;color:var(--ink2)}
+#p2 .karta-z td b{font-size:20px;line-height:1.2;font-weight:700}
+#p2 .karta-z td input{height:70px}
+#p2 .rolka{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+#p2 .arkusz{width:100%;max-width:430px;background:var(--tlo);color:var(--ink);border-radius:16px 16px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom))}
+#p2 .arkusz header{display:flex;justify-content:space-between;align-items:center}
+#p2 .arkusz header b{font-size:17px}
+#p2 .arkusz header button{min-width:84px;min-height:50px;font-weight:600;color:var(--ink2)}
+#p2 .arkusz header button:last-child{text-align:right;color:var(--cz);font-weight:750}
+#p2 .kola{position:relative;display:flex;justify-content:center;align-items:center;gap:10px;height:220px;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#p2 .kola::before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-radius:10px;background:var(--tlo2)}
+#p2 .kola span{position:relative}
+#p2 .kol{position:relative;width:96px;height:220px;padding:88px 0;box-sizing:border-box;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent)}
+#p2 .kol::-webkit-scrollbar{display:none}
+#p2 .kol i{display:block;height:44px;line-height:44px;text-align:center;font-style:normal;scroll-snap-align:center;cursor:pointer}
+#p2 .karta-z input{display:block;width:100%;min-width:0;height:44px;margin:0;padding:0;font:inherit;font-size:19px;font-weight:700;color:var(--ink);text-align:center;background:none;border:0;border-radius:0;-webkit-appearance:none;appearance:none}
+#p2 .karta-z .wpisz:focus-within{box-shadow:inset 0 0 0 2px var(--cz)}
+#p2 .karta-z input:focus{outline:0}
 #p2 .uwaga{color:var(--cz);font-weight:600;margin:0 0 10px}
 #p2 .pas{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--tlo);border-top:1px solid var(--linia);padding-bottom:env(safe-area-inset-bottom);z-index:6}
 #p2 .pas button{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--ink2)}
